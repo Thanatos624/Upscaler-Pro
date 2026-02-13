@@ -44,8 +44,10 @@ class AIImageUpscalerApp:
         # Create main window
         self.window = ctk.CTk()
         self.window.title("AI Image Upscaler 🚀")
-        self.window.geometry("1200x900")
-        self.window.minsize(1200, 850)  # Minimum size to ensure buttons are visible
+        # Use a height that fits common laptop screens so bottom buttons (Download/Discard)
+        # are not rendered off-screen on 1366×768 displays.
+        self.window.geometry("1200x750")
+        self.window.minsize(1100, 700)
         
         # Application state variables
         self.original_image = None  # PIL Image: Original uploaded image
@@ -69,9 +71,10 @@ class AIImageUpscalerApp:
         main_container.pack(fill="both", expand=True, padx=20, pady=20)
         
         # ===== LEFT PANEL: Controls =====
-        left_panel = ctk.CTkFrame(main_container, width=380)
+        # Make this a scrollable frame so that on smaller screens
+        # you can always scroll down to the Download button.
+        left_panel = ctk.CTkScrollableFrame(main_container, width=380)
         left_panel.pack(side="left", fill="y", padx=(0, 10))
-        left_panel.pack_propagate(False)  # Maintain fixed width
         
         # Title
         title_label = ctk.CTkLabel(
@@ -206,23 +209,9 @@ class AIImageUpscalerApp:
         )
         self.cancel_button.pack(pady=(5, 15), padx=20, fill="x")
         
-        # Progress bar
-        self.progress_bar = ctk.CTkProgressBar(left_panel)
-        self.progress_bar.pack(fill="x", padx=20, pady=5)
-        self.progress_bar.set(0)  # Start at 0
-        
-        # Status label
-        self.status_label = ctk.CTkLabel(
-            left_panel,
-            text="Ready",
-            font=ctk.CTkFont(size=12),
-            text_color="lightblue"
-        )
-        self.status_label.pack(pady=5)
-        
-        # Download Buttons - Always visible
+        # Download Buttons - placed above status/progress so they are always visible
         download_frame = ctk.CTkFrame(left_panel)
-        download_frame.pack(fill="x", padx=15, pady=(20, 10))
+        download_frame.pack(fill="x", padx=15, pady=(10, 10))
         
         download_title = ctk.CTkLabel(
             download_frame,
@@ -256,6 +245,20 @@ class AIImageUpscalerApp:
             state="normal"
         )
         self.discard_button.pack(pady=(5, 10), padx=8, fill="x")
+
+        # Progress bar
+        self.progress_bar = ctk.CTkProgressBar(left_panel)
+        self.progress_bar.pack(fill="x", padx=20, pady=5)
+        self.progress_bar.set(0)  # Start at 0
+        
+        # Status label
+        self.status_label = ctk.CTkLabel(
+            left_panel,
+            text="Ready",
+            font=ctk.CTkFont(size=12),
+            text_color="lightblue"
+        )
+        self.status_label.pack(pady=5)
         
         # ===== RIGHT PANEL: Before/After Comparison =====
         right_panel = ctk.CTkFrame(main_container)
